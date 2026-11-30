@@ -69,7 +69,7 @@
           "bombers"
         ],
         "limit": 12,
-        "min_items": 8,
+        "min_items": 9,
         "dark": false
       }
     },
