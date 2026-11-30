@@ -44,7 +44,7 @@
               {%- if p -%}
                 {%- assign pv = p.selected_or_first_available_variant -%}
                 <li class="fbt__plus" aria-hidden="true">+</li>
-                <li class="fbt__item" data-fbt-item data-price="{{ pv.price }}">
+                <li class="fbt__item" data-fbt-item data-product-id="{{ p.id }}" data-price="{{ pv.price }}">
                   <label class="fbt__check">
                     <input type="checkbox" checked data-fbt-toggle>
                     <span class="visually-hidden">{{ 'products.product.add_to_cart' | t }}: {{ p.title | escape }}</span>

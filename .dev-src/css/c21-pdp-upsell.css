@@ -58,7 +58,8 @@ a.fbt__title:hover { text-decoration: underline; text-underline-offset: 3px; }
   .fbt__items { display: flex; align-items: flex-start; gap: var(--space-2); }
   .fbt__item { flex: 1 1 0; min-width: 0; grid-template-columns: 1fr; grid-template-rows: auto auto; position: relative; align-items: start; }
   .fbt__check { position: absolute; top: var(--space-2); left: var(--space-2); z-index: 1; width: 36px; height: 36px; background: var(--color-surface); border: 1px solid var(--color-border); }
-  .fbt__media { width: 100%; }
+  .fbt__media { width: 100%; max-width: 200px; }
+  .fbt__item { max-width: 240px; }
   .fbt__plus { flex: none; display: grid; place-items: center; width: 24px; align-self: stretch; padding-bottom: 25%; font-size: var(--text-xl); font-weight: 700; }
   .fbt__summary { border-top: 0; border-left: 1px solid var(--color-border); padding: 0 0 0 var(--space-6); align-self: stretch; align-content: center; }
 }

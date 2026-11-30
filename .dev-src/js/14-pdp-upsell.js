@@ -34,6 +34,10 @@
     };
     try { merge(await fetchHtml(wrap.dataset.compUrl), true); } catch (e) { /* no complementary picks set up */ }
     if (have().size < min) { try { merge(await fetchHtml(wrap.dataset.relUrl), false); } catch (e) { /* ignore */ } }
+    // don't repeat the pieces already offered in Bundle the fit, as long as the row stays full enough
+    const inBundle = new Set(qsa('[data-fbt] [data-product-id]').map(el => el.getAttribute('data-product-id')));
+    const dupes = qsa('[data-rec-item]', track).filter(el => inBundle.has(el.getAttribute('data-rec-item')));
+    if (have().size - dupes.length >= 4) dupes.forEach(el => el.remove());
     if (have().size === 0) { wrap.hidden = true; return; }
     track.dispatchEvent(new Event('scroll'));
     qsa('.reveal, .reveal-stagger', wrap).forEach(el => el.classList.add('is-visible'));
