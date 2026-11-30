@@ -1,0 +1,16 @@
+{%- comment -%}
+  API-only section: rendered with /collections/<handle>?section_id=shop-panel by the "Keep shopping"
+  tabs on the product page (assets/pdp-upsell.js). Not meant to be added to a page in the editor.
+{%- endcomment -%}
+<div data-sm-cards>
+  {%- if collection -%}
+    {% render 'shop-panel-cards', products: collection.products, limit: 16, exclude: 0 %}
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Shop panel (internal)",
+  "settings": []
+}
+{% endschema %}

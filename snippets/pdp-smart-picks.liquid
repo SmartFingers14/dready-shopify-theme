@@ -1,0 +1,87 @@
+{%- comment -%}
+  Smart "goes with" picks for a product page. Outputs a comma-separated list of product handles.
+  Usage: {% capture picks %}{% render 'pdp-smart-picks', product: product, pairing: section.settings.pairing, limit: 12 %}{% endcapture %}
+
+  How it picks (cross-sell, not "more of the same"):
+  1. Walks the pairing collections (tees, hats, joggers, jewellery…), skipping any collection
+     the current product already belongs to, so a bomber is paired with a tee/cap/joggers, not more bombers.
+  2. Inside each collection, products that share a product-line tag with the current product
+     (Sista, DBAY, Vortex, Smokers, Kids…) come first, then everything else that is in stock.
+  3. Round-robins across collections, so the row mixes categories instead of 4 tees in a row.
+  JS then puts any Search & Discovery "complementary" products in front, and tops up with
+  Shopify's related recommendations if the row is short.
+{%- endcomment -%}
+{%- liquid
+  assign limit = limit | default: 12
+  assign generic = 'dready,sale,new,new drop,new in,dready collection,bundle,bundles,best seller,best sellers,tee,tees,t shirt,t-shirt,hoody,hoodie,hoodies,hats,hat,cap,jacket,bomber,sweatshirts,sweatshirt,longsleeve,zip hood,pullover hood,embroidery,embroidered' | split: ','
+  assign sig = ''
+  for t in product.tags
+    assign tl = t | downcase | strip
+    unless generic contains tl
+      assign sig = sig | append: tl | append: '|'
+    endunless
+  endfor
+  assign sig_tags = sig | split: '|'
+  assign own_cols = product.collections | map: 'handle'
+  assign lists = ''
+  assign col_count = 0
+  for col in pairing
+    unless own_cols contains col.handle
+      assign col_count = col_count | plus: 1
+    endunless
+  endfor
+  assign per_col = 4
+  if col_count > 0
+    assign per_col = limit | divided_by: col_count | plus: 2
+  endif
+  for col in pairing
+    if own_cols contains col.handle
+      continue
+    endif
+    assign matched = ''
+    assign rest = ''
+    assign m_count = 0
+    assign r_count = 0
+    for p in col.products limit: 40
+      if p.id == product.id or p.available == false
+        continue
+      endif
+      assign hit = false
+      if sig_tags.size > 0
+        for t in p.tags
+          assign tl = t | downcase | strip
+          if sig_tags contains tl
+            assign hit = true
+            break
+          endif
+        endfor
+      endif
+      if hit and m_count < per_col
+        assign matched = matched | append: p.handle | append: ','
+        assign m_count = m_count | plus: 1
+      elsif hit == false and r_count < per_col
+        assign rest = rest | append: p.handle | append: ','
+        assign r_count = r_count | plus: 1
+      endif
+    endfor
+    assign col_list = matched | append: rest
+    assign lists = lists | append: col_list | append: '|'
+  endfor
+  assign buckets = lists | split: '|'
+  assign out = ','
+  assign out_count = 0
+  for i in (0..11)
+    for b in buckets
+      assign items = b | split: ','
+      assign h = items[i]
+      if h != blank and out_count < limit
+        assign needle = ',' | append: h | append: ','
+        unless out contains needle
+          assign out = out | append: h | append: ','
+          assign out_count = out_count | plus: 1
+        endunless
+      endif
+    endfor
+  endfor
+  echo out | remove_first: ','
+-%}

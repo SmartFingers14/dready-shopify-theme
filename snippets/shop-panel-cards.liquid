@@ -1,0 +1,40 @@
+{%- comment -%}
+  Product cards for the "Keep shopping" tabs, wrapped with the data the quick filters read:
+  data-price (cents), data-sale, data-new, data-sizes (|in-stock sizes|, upper case), data-index (original order).
+  Params: products (array), limit, exclude (product id to leave out)
+{%- endcomment -%}
+{%- assign shown = 0 -%}
+{%- for p in products -%}
+  {%- if p.id == exclude or p.available == false -%}{%- continue -%}{%- endif -%}
+  {%- if shown >= limit -%}{%- break -%}{%- endif -%}
+  {%- liquid
+    assign size_idx = nil
+    for opt in p.options_with_values
+      assign n = opt.name | downcase
+      if n == 'size' or n == 'sizes'
+        assign size_idx = forloop.index0
+      endif
+    endfor
+    assign sizes = '|'
+    if size_idx != nil
+      for v in p.variants
+        if v.available
+          assign sv = v.options[size_idx] | upcase | strip
+          assign needle = '|' | append: sv | append: '|'
+          unless sizes contains needle
+            assign sizes = sizes | append: sv | append: '|'
+          endunless
+        endif
+      endfor
+    endif
+    assign is_new = false
+    assign tags_down = p.tags | join: '|' | downcase | prepend: '|' | append: '|'
+    if tags_down contains '|new|' or tags_down contains '|new in|' or tags_down contains '|new drop|'
+      assign is_new = true
+    endif
+    assign shown = shown | plus: 1
+  -%}
+  <div class="sm__item" data-sm-item data-index="{{ shown }}" data-price="{{ p.price }}" data-sale="{% if p.compare_at_price > p.price %}1{% else %}0{% endif %}" data-new="{% if is_new %}1{% else %}0{% endif %}" data-sizes="{{ sizes }}">
+    {% render 'product-card', product: p, lazy: true %}
+  </div>
+{%- endfor -%}

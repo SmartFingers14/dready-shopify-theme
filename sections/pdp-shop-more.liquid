@@ -1,0 +1,108 @@
+{%- comment -%}
+  Keep shopping — category tabs + quick filters under the product, so a shopper can keep adding
+  to the basket without leaving the page. First tab renders with the page; other tabs load on
+  first click through sections/shop-panel (Section Rendering API). Quick filters (New, Sale,
+  size) and sort run in the browser. Every card keeps its size quick-add. Logic: assets/pdp-upsell.js.
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign size_list = s.sizes | split: ','
+-%}
+{%- if section.blocks.size > 0 -%}
+<section class="section sm{% if s.dark %} section--dark{% endif %}" data-sm data-exclude="{{ product.id }}" data-panel-url="?section_id=shop-panel">
+  <div class="page-width">
+    <header class="section-header">
+      <div class="section-header__text">
+        <p class="eyebrow">{{ s.eyebrow }}</p>
+        <h2 class="h1">{{ s.heading }}</h2>
+      </div>
+    </header>
+
+    <div class="sm__tabs" role="tablist" aria-label="{{ s.heading | escape }}">
+      {%- for block in section.blocks -%}
+        {%- assign c = block.settings.collection -%}
+        {%- if c -%}
+          <button type="button" role="tab" class="sm__tab" id="SmTab-{{ block.id }}" aria-controls="SmPanel-{{ section.id }}"
+            aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" tabindex="{% if forloop.first %}0{% else %}-1{% endif %}"
+            data-sm-tab data-url="{{ c.url }}" data-all="{{ c.url }}" data-label="{{ block.settings.label | default: c.title | escape }}" {{ block.shopify_attributes }}>
+            {{ block.settings.label | default: c.title }}
+          </button>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+
+    <div class="sm__bar">
+      <div class="sm__chips" role="group" aria-label="{{ s.filter_label | escape }}">
+        <span class="sm__chips-label">{{ s.filter_label }}</span>
+        <button type="button" class="sm__chip" data-sm-filter="new" aria-pressed="false">{{ s.new_label }}</button>
+        <button type="button" class="sm__chip" data-sm-filter="sale" aria-pressed="false">{{ s.sale_label }}</button>
+        {%- for sz in size_list -%}
+          {%- assign szt = sz | strip -%}
+          {%- if szt != blank -%}<button type="button" class="sm__chip sm__chip--size" data-sm-size="{{ szt | upcase }}" aria-pressed="false">{{ szt }}</button>{%- endif -%}
+        {%- endfor -%}
+        <button type="button" class="sm__clear" data-sm-clear hidden>{{ s.clear_label }}</button>
+      </div>
+      <label class="sm__sort">
+        <span class="visually-hidden">{{ s.sort_label }}</span>
+        <select data-sm-sort>
+          <option value="featured">{{ s.sort_label }}: {{ s.sort_featured }}</option>
+          <option value="price-asc">{{ s.sort_label }}: {{ s.sort_low }}</option>
+          <option value="price-desc">{{ s.sort_label }}: {{ s.sort_high }}</option>
+        </select>
+      </label>
+    </div>
+
+    <p class="sm__count muted" data-sm-count aria-live="polite"></p>
+
+    <div id="SmPanel-{{ section.id }}" role="tabpanel" class="sm__panel" data-sm-panel aria-labelledby="SmTab-{{ section.blocks.first.id }}">
+      <div class="grid grid--4 sm__grid" data-sm-grid>
+        {%- assign first_c = section.blocks.first.settings.collection -%}
+        {%- if first_c -%}{% render 'shop-panel-cards', products: first_c.products, limit: 16, exclude: product.id %}{%- endif -%}
+      </div>
+      <div class="sm__empty" data-sm-empty hidden>
+        <p>{{ s.empty_text }}</p>
+        <button type="button" class="btn btn--outline btn--sm" data-sm-clear>{{ s.clear_label }}</button>
+      </div>
+    </div>
+
+    <div class="sm__foot">
+      <a class="btn btn--outline" data-sm-all href="{{ first_c.url }}">{{ s.view_all }} <span data-sm-all-label>{{ section.blocks.first.settings.label | default: first_c.title }}</span></a>
+    </div>
+  </div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Keep shopping",
+  "class": "section-sm",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Keep shopping" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Add to the basket" },
+    { "type": "text", "id": "filter_label", "label": "Filter label", "default": "Quick filters" },
+    { "type": "text", "id": "new_label", "label": "New filter", "default": "New in" },
+    { "type": "text", "id": "sale_label", "label": "Sale filter", "default": "On sale" },
+    { "type": "text", "id": "sizes", "label": "Size filters (comma separated)", "default": "S,M,L,XL,2XL" },
+    { "type": "text", "id": "clear_label", "label": "Clear label", "default": "Clear filters" },
+    { "type": "text", "id": "sort_label", "label": "Sort label", "default": "Sort" },
+    { "type": "text", "id": "sort_featured", "label": "Featured", "default": "Featured" },
+    { "type": "text", "id": "sort_low", "label": "Price low to high", "default": "Price, low to high" },
+    { "type": "text", "id": "sort_high", "label": "Price high to low", "default": "Price, high to low" },
+    { "type": "text", "id": "empty_text", "label": "No results text", "default": "Nothing in this category matches those filters." },
+    { "type": "text", "id": "view_all", "label": "View all label", "default": "View all" },
+    { "type": "checkbox", "id": "dark", "label": "Dark background", "default": false }
+  ],
+  "blocks": [
+    {
+      "type": "category",
+      "name": "Category tab",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "text", "id": "label", "label": "Tab label" }
+      ]
+    }
+  ],
+  "max_blocks": 8,
+  "presets": [{ "name": "Keep shopping" }]
+}
+{% endschema %}

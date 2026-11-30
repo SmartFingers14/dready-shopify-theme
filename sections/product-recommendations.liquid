@@ -1,41 +1,67 @@
-{%- comment -%} "You may also like" — uses Shopify's recommendations API via Section Rendering. {%- endcomment -%}
-<div class="product-recommendations" data-product-recommendations data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ product.id }}&limit={{ section.settings.limit }}">
-  {%- if recommendations.performed and recommendations.products_count > 0 -%}
-    <section class="section">
-      <div class="page-width">
-        <header class="section-header">
-          <div class="section-header__text">
-            <p class="eyebrow">{{ 'sections.product.related' | t }}</p>
-            <h2 class="h1">{{ section.settings.heading }}</h2>
-          </div>
-        </header>
-        <div class="grid grid--4 reveal-stagger">
-          {%- for product in recommendations.products -%}
-            {% render 'product-card', product: product, lazy: true %}
-          {%- endfor -%}
+{%- comment -%}
+  Complete the look — smart cross-sell row on the product page.
+  Page render: server-picked items from other categories that match this product's line
+  (snippets/pdp-smart-picks), as a swipeable row with size quick-add on every card.
+  JS (assets/pdp-upsell.js) then puts Search & Discovery "complementary" picks first and tops the row up
+  with Shopify's related recommendations — both fetched through this same section (Section Rendering API).
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign limit = s.limit | default: 12
+-%}
+{%- if recommendations.performed -%}
+  {%- comment -%} Section Rendering API response: just the cards {%- endcomment -%}
+  <div data-rec-cards>
+    {%- for p in recommendations.products -%}
+      {%- if p.available -%}<div class="ctl__item" data-rec-item="{{ p.id }}">{% render 'product-card', product: p, lazy: true %}</div>{%- endif -%}
+    {%- endfor -%}
+  </div>
+{%- elsif product -%}
+  {%- capture picks -%}{% render 'pdp-smart-picks', product: product, pairing: s.pairing, limit: limit %}{%- endcapture -%}
+  {%- assign handles = picks | strip | split: ',' -%}
+  <section class="section ctl{% if s.dark %} section--dark{% endif %}" data-scroller-wrap data-ctl
+    data-comp-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ product.id }}&limit=6&intent=complementary"
+    data-rel-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ product.id }}&limit={{ limit }}&intent=related"
+    data-min="{{ s.min_items | default: 8 }}" data-max="{{ limit }}">
+    <div class="page-width">
+      <header class="section-header">
+        <div class="section-header__text">
+          <p class="eyebrow">{{ s.eyebrow }}</p>
+          <h2 class="h1">{{ s.heading }}</h2>
+          {%- if s.subheading != blank -%}<p class="ctl__sub muted">{{ s.subheading }}</p>{%- endif -%}
         </div>
+        <div class="scroller-controls">
+          <button type="button" class="icon-btn" data-scroller-prev aria-label="{{ 'accessibility.previous_slide' | t }}">{% render 'icon', name: 'arrow-left' %}</button>
+          <button type="button" class="icon-btn" data-scroller-next aria-label="{{ 'accessibility.next_slide' | t }}">{% render 'icon', name: 'arrow-right' %}</button>
+        </div>
+      </header>
+      <div class="scroller ctl__track" data-scroller data-ctl-track>
+        {%- for h in handles -%}
+          {%- assign p = all_products[h] -%}
+          {%- if p and p.available -%}
+            <div class="ctl__item" data-rec-item="{{ p.id }}">{% render 'product-card', product: p, lazy: true %}</div>
+          {%- endif -%}
+        {%- endfor -%}
       </div>
-    </section>
-  {%- endif -%}
-</div>
-<script>
-  (() => {
-    const el = document.currentScript.previousElementSibling;
-    if (!el || el.querySelector('.product-card')) return;
-    fetch(el.dataset.url).then(r => r.text()).then(html => {
-      const tmp = document.createElement('div'); tmp.innerHTML = html;
-      const inner = tmp.querySelector('[data-product-recommendations]');
-      if (inner && inner.innerHTML.trim()) { el.innerHTML = inner.innerHTML; el.querySelectorAll('.reveal-stagger').forEach(x => x.classList.add('is-visible')); }
-    }).catch(() => {});
-  })();
-</script>
+      {%- if s.hint != blank -%}<p class="ctl__hint muted" aria-hidden="true">{{ s.hint }}</p>{%- endif -%}
+    </div>
+  </section>
+{%- endif -%}
 
 {% schema %}
 {
-  "name": "Product recommendations",
+  "name": "Complete the look",
+  "class": "section-ctl",
   "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Picked to go with this" },
     { "type": "text", "id": "heading", "label": "Heading", "default": "Complete the look" },
-    { "type": "range", "id": "limit", "min": 4, "max": 12, "step": 4, "label": "Products", "default": 4 }
-  ]
+    { "type": "text", "id": "subheading", "label": "Subheading", "default": "Styled from other categories in the same line. Tap a size to add it straight to your basket." },
+    { "type": "text", "id": "hint", "label": "Swipe hint", "default": "Swipe for more" },
+    { "type": "collection_list", "id": "pairing", "label": "Pair with these categories", "limit": 8, "info": "Picks come from these collections. A collection the product already belongs to is skipped, so a hoodie is paired with tees, caps and joggers, not more hoodies." },
+    { "type": "range", "id": "limit", "min": 4, "max": 16, "step": 1, "label": "Max products", "default": 12 },
+    { "type": "range", "id": "min_items", "min": 4, "max": 12, "step": 1, "label": "Top up with related products below", "default": 8 },
+    { "type": "checkbox", "id": "dark", "label": "Dark background", "default": false }
+  ],
+  "presets": [{ "name": "Complete the look" }]
 }
 {% endschema %}
