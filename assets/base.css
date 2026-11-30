@@ -243,6 +243,10 @@ select.field__input { appearance: none; background-image: url("data:image/svg+xm
 .media--wide { aspect-ratio: 16 / 9; }
 .media--poster { aspect-ratio: 3 / 4; }
 .media--contain > img { object-fit: contain; }
+/* Product imagery is never cropped: packshots are often square or front+back side by side,
+   so every product image surface fits the whole image inside its frame on a white ground. */
+.product-card__media, .gallery__item, .gallery__thumb, .cart-line__media, .ps-product__media, .hotspot-pop__media, .fbt__media, .cart-drawer .media { background: var(--color-surface); }
+.gallery__item > img, .gallery__thumb > img, .cart-line__media > img, .ps-product__media > img, .hotspot-pop__media > img, .fbt__media > img, .cart-drawer .media > img { object-fit: contain; }
 .section--dark .media { background: var(--color-dark-surface); }
 .placeholder-svg { fill: var(--color-border); background: var(--color-surface-2); }
 .section--dark .placeholder-svg { fill: var(--color-dark-border); background: var(--color-dark-surface); }

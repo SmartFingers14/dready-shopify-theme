@@ -255,7 +255,7 @@
 .product-card { display: grid; gap: var(--space-3); position: relative; align-content: start; }
 .product-card__media { background: var(--color-surface-2); }
 .product-card__link { position: absolute; inset: 0; z-index: 1; }
-.product-card__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out); }
+.product-card__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out); }
 .product-card__link > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .product-card__img--secondary { opacity: 0; }
 @media (hover: hover) {
