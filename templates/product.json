@@ -54,8 +54,23 @@
     "recs": {
       "type": "product-recommendations",
       "settings": {
+        "eyebrow": "Picked to go with this",
         "heading": "Complete the look",
-        "limit": 4
+        "subheading": "Styled from other categories in the same line. Tap a size to add it straight to your basket.",
+        "hint": "Swipe for more",
+        "pairing": [
+          "t-shirts",
+          "hats",
+          "joggers-shorts",
+          "dready-hoodies",
+          "sweatshirts",
+          "jewellery-1",
+          "record-bags",
+          "bombers"
+        ],
+        "limit": 12,
+        "min_items": 8,
+        "dark": false
       }
     },
     "family": {
@@ -345,12 +360,108 @@
         "heading": "",
         "dark": false
       }
+    },
+    "bundle": {
+      "type": "pdp-bundle",
+      "settings": {
+        "eyebrow": "Built to go together",
+        "heading": "Bundle the fit",
+        "this_label": "This item",
+        "main_note": "Uses the size you picked above",
+        "extra_items": 2,
+        "pairing": [
+          "t-shirts",
+          "hats",
+          "joggers-shorts",
+          "jewellery-1"
+        ],
+        "total_label": "Total for selected",
+        "button_label": "Add [count] items to basket",
+        "trust_text": "Each piece ships with your order. 30-day returns on unworn items.",
+        "offer_badge": "Bundle",
+        "offer_text": "",
+        "dark": false
+      }
+    },
+    "shop_more": {
+      "type": "pdp-shop-more",
+      "blocks": {
+        "cat_best_sellers": {
+          "type": "category",
+          "settings": {
+            "collection": "best-sellers",
+            "label": "Best sellers"
+          }
+        },
+        "cat_new_in": {
+          "type": "category",
+          "settings": {
+            "collection": "new-in",
+            "label": "New in"
+          }
+        },
+        "cat_t_shirts": {
+          "type": "category",
+          "settings": {
+            "collection": "t-shirts",
+            "label": "Tees"
+          }
+        },
+        "cat_dready_hoodies": {
+          "type": "category",
+          "settings": {
+            "collection": "dready-hoodies",
+            "label": "Hoodies"
+          }
+        },
+        "cat_hats": {
+          "type": "category",
+          "settings": {
+            "collection": "hats",
+            "label": "Caps & hats"
+          }
+        },
+        "cat_sista": {
+          "type": "category",
+          "settings": {
+            "collection": "sista",
+            "label": "Sista"
+          }
+        },
+        "cat_jewellery_1": {
+          "type": "category",
+          "settings": {
+            "collection": "jewellery-1",
+            "label": "Jewellery"
+          }
+        },
+        "cat_record_bags": {
+          "type": "category",
+          "settings": {
+            "collection": "record-bags",
+            "label": "Record bags"
+          }
+        }
+      },
+      "block_order": [
+        "cat_best_sellers",
+        "cat_new_in",
+        "cat_t_shirts",
+        "cat_dready_hoodies",
+        "cat_hats",
+        "cat_sista",
+        "cat_jewellery_1",
+        "cat_record_bags"
+      ],
+      "settings": {}
     }
   },
   "order": [
     "main",
-    "179519676040f56d76",
+    "bundle",
     "recs",
+    "179519676040f56d76",
+    "shop_more",
     "family"
   ]
 }
