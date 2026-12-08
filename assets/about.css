@@ -19,6 +19,10 @@
 .about-hero__line { display: block; overflow: hidden; padding-bottom: 0.04em; }
 .about-hero__line > span { display: block; transform: translateY(105%); animation: about-line-in 1s var(--ease-out) calc(var(--i) * 110ms + 150ms) forwards; }
 .about-hero__line:nth-child(n+3) > span { color: var(--color-accent); }
+.about-hero__line--rasta > span { color: inherit; }
+.about-hero__word--0 { color: var(--color-brand-green); }
+.about-hero__word--1 { color: var(--color-accent); }
+.about-hero__word--2 { color: var(--color-brand-red); }
 @keyframes about-line-in { to { transform: none; } }
 @keyframes about-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 .about-hero__lede { max-width: 46ch; color: var(--color-dark-muted); animation: about-rise 800ms var(--ease-out) 600ms both; }

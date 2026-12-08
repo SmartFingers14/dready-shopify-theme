@@ -18,9 +18,24 @@
       </nav>
       {%- if s.eyebrow != blank -%}<p class="eyebrow about-hero__eyebrow">{{ s.eyebrow }}</p>{%- endif -%}
       <h1 class="h-hero about-hero__title">
+        {%- assign rasta_i = 0 -%}
         {%- for line in lines -%}
           {%- assign l = line | strip -%}
-          {%- if l != blank -%}<span class="about-hero__line" style="--i: {{ forloop.index0 }}"><span>{{ l }}</span></span>{%- endif -%}
+          {%- if l != blank -%}
+            {%- if forloop.index0 >= 2 -%}
+              {%- comment -%} Message lines: each word takes the next Rasta colour (green, gold, red); "&" stays white {%- endcomment -%}
+              <span class="about-hero__line about-hero__line--rasta" style="--i: {{ forloop.index0 }}"><span>
+                {%- assign words = l | split: ' ' -%}
+                {%- for w in words -%}
+                  {%- if w == '&' or w == 'and' -%}<span class="about-hero__word">{{ w }}</span>
+                  {%- else -%}{%- assign c = rasta_i | modulo: 3 -%}<span class="about-hero__word about-hero__word--{{ c }}">{{ w }}</span>{%- assign rasta_i = rasta_i | plus: 1 -%}
+                  {%- endif -%}{%- unless forloop.last %} {% endunless -%}
+                {%- endfor -%}
+              </span></span>
+            {%- else -%}
+              <span class="about-hero__line" style="--i: {{ forloop.index0 }}"><span>{{ l }}</span></span>
+            {%- endif -%}
+          {%- endif -%}
         {%- endfor -%}
       </h1>
       {%- if s.text != blank -%}<p class="body-lg about-hero__lede">{{ s.text }}</p>{%- endif -%}
