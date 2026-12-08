@@ -29,7 +29,7 @@
                 {%- for w in words -%}
                   {%- if w == '&' or w == 'and' -%}<span class="about-hero__word">{{ w }}</span>
                   {%- else -%}{%- assign c = rasta_i | modulo: 3 -%}<span class="about-hero__word about-hero__word--{{ c }}">{{ w }}</span>{%- assign rasta_i = rasta_i | plus: 1 -%}
-                  {%- endif -%}{%- unless forloop.last %} {% endunless -%}
+                  {%- endif -%}{%- unless forloop.last -%}{{ ' ' }}{%- endunless -%}
                 {%- endfor -%}
               </span></span>
             {%- else -%}
