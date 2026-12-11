@@ -46,7 +46,15 @@
   <div class="hero__content page-width">
     <div class="hero__text reveal">
       {%- if s.eyebrow != blank -%}<p class="hero__eyebrow label">{{ s.eyebrow }}</p>{%- endif -%}
-      {%- if s.heading != blank -%}<h1 class="hero__heading h-hero">{{ s.heading }}</h1>{%- endif -%}
+      {%- if s.heading_image != blank or s.heading_image_asset != blank -%}
+        {%- comment -%} Artwork title (e.g. spray-painted lettering); the heading text stays as the image's alt for search and screen readers {%- endcomment -%}
+        {%- if s.heading_image != blank -%}
+          {%- assign hi_src = s.heading_image | image_url: width: 1600 -%}{%- assign hi_w = s.heading_image.width -%}{%- assign hi_h = s.heading_image.height -%}
+        {%- else -%}
+          {%- assign hi_src = s.heading_image_asset | asset_url -%}{%- capture hi_size -%}{% render 'culture-asset-size', file: s.heading_image_asset %}{%- endcapture -%}{%- assign hi_wh = hi_size | strip | split: 'x' -%}{%- assign hi_w = hi_wh[0] -%}{%- assign hi_h = hi_wh[1] -%}
+        {%- endif -%}
+        <h1 class="hero__heading hero__heading--img"><img src="{{ hi_src }}" alt="{{ s.heading | escape }}"{% if hi_w != blank %} width="{{ hi_w }}" height="{{ hi_h }}"{% endif %} fetchpriority="high"></h1>
+      {%- elsif s.heading != blank -%}<h1 class="hero__heading h-hero">{{ s.heading }}</h1>{%- endif -%}
       {%- if s.subheading != blank -%}<p class="hero__sub body-lg">{{ s.subheading }}</p>{%- endif -%}
       <div class="hero__actions">
         {%- if s.cta_text != blank -%}<a href="{{ s.cta_url }}" class="btn btn--inverse">{{ s.cta_text }}</a>{%- endif -%}
@@ -80,6 +88,8 @@
     { "type": "select", "id": "align", "label": "Text position", "options": [ { "value": "bottom-left", "label": "Bottom left" }, { "value": "center", "label": "Centre" }, { "value": "bottom-center", "label": "Bottom centre" } ], "default": "bottom-left" },
     { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "New drop — now live" },
     { "type": "text", "id": "heading", "label": "Heading", "default": "Roots of an icon" },
+    { "type": "image_picker", "id": "heading_image", "label": "Heading artwork (optional)", "info": "Shown instead of the heading text, e.g. spray-painted lettering. Use a white PNG/WebP with a transparent background. The heading text is kept as its alt text." },
+    { "type": "text", "id": "heading_image_asset", "label": "Heading artwork theme file (fallback)", "info": "File name in the theme assets, used when no artwork is picked above." },
     { "type": "text", "id": "subheading", "label": "Subheading", "default": "Born in Birmingham in 1983, from music, art and street culture." },
     { "type": "text", "id": "cta_text", "label": "Button text", "default": "Shop the drop" },
     { "type": "url", "id": "cta_url", "label": "Button link" },
