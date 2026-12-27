@@ -57,14 +57,16 @@
           "type": "category",
           "settings": {
             "collection": "sista",
-            "label": "Sista"
+            "label": "Sista",
+            "logo_asset": "logo-sista.webp"
           }
         },
         "c5": {
           "type": "category",
           "settings": {
             "collection": "dready-kids",
-            "label": "Junior Dready"
+            "label": "Junior Dready",
+            "logo_asset": "logo-jnr.webp"
           }
         },
         "c6": {
@@ -353,7 +355,6 @@
             "status": "",
             "collection": "",
             "cta": ""
-            
           }
         },
         "c1": {

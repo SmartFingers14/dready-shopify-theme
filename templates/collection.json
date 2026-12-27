@@ -8,7 +8,27 @@
         "show_description": true,
         "enable_filtering": true,
         "enable_sorting": true
-      }
+      },
+      "blocks": {
+        "sista": {
+          "type": "collection_logo",
+          "settings": {
+            "collection": "sista",
+            "logo_asset": "logo-sista.webp"
+          }
+        },
+        "jnr": {
+          "type": "collection_logo",
+          "settings": {
+            "collection": "dready-kids",
+            "logo_asset": "logo-jnr.webp"
+          }
+        }
+      },
+      "block_order": [
+        "sista",
+        "jnr"
+      ]
     }
   },
   "order": [
