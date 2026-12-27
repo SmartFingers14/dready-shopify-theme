@@ -410,7 +410,7 @@
 .dbay__controls { justify-content: flex-end; margin-bottom: var(--space-4); }
 .dbay--accent .icon-btn { border-color: var(--color-on-accent); }
 .dbay--accent .icon-btn:hover { background: var(--color-on-accent); color: var(--color-accent); }
-.dbay--accent .product-card__media { background: rgba(255,255,255,0.35); }
+.dbay--accent .product-card__media { background: var(--color-surface); }
 .dbay--dark .product-card__media { background: var(--color-dark-surface); }
 .dbay--dark .icon-btn { border-color: var(--color-dark-fg); }
 .dbay--dark .icon-btn:hover { background: var(--color-dark-fg); color: var(--color-dark-bg); }
