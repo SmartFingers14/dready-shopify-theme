@@ -33,7 +33,11 @@
                 {%- endif -%}
               </div>
               <div class="cat-tile__info">
-                <span class="cat-tile__name">{{ label }}</span>
+                {%- if b.logo != blank or b.logo_asset != blank -%}
+                  <span class="cat-tile__name cat-tile__name--logo">{% render 'logo-label', image: b.logo, asset: b.logo_asset, label: label, class: 'cat-tile__logo' %}</span>
+                {%- else -%}
+                  <span class="cat-tile__name">{{ label }}</span>
+                {%- endif -%}
                 <span class="cat-tile__meta">{{ 'sections.collection.pieces' | t: count: c.products_count }} {% render 'icon', name: 'arrow-right', size: 14 %}</span>
               </div>
             </a>
@@ -61,7 +65,9 @@
       "settings": [
         { "type": "collection", "id": "collection", "label": "Collection" },
         { "type": "text", "id": "label", "label": "Label (defaults to collection title)" },
-        { "type": "image_picker", "id": "image", "label": "Image (defaults to collection image)" }
+        { "type": "image_picker", "id": "image", "label": "Image (defaults to collection image)" },
+        { "type": "image_picker", "id": "logo", "label": "Logo (replaces the label text)", "info": "Transparent PNG or WebP. The label is kept as its alt text." },
+        { "type": "text", "id": "logo_asset", "label": "Logo theme file (fallback)" }
       ]
     }
   ],

@@ -21,7 +21,21 @@
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <a href="{{ routes.root_url }}">{{ 'general.breadcrumbs.home' | t }}</a><span aria-hidden="true">/</span><span aria-current="page">{{ collection.title }}</span>
     </nav>
-    <h1 class="h1">{{ collection.title }}</h1>
+    {%- comment -%} A "Collection logo" block for this collection swaps the title text for its logo {%- endcomment -%}
+    {%- assign logo_block = nil -%}
+    {%- for block in section.blocks -%}
+      {%- if block.settings.collection.handle == collection.handle -%}{%- assign logo_block = block -%}{%- break -%}{%- endif -%}
+    {%- endfor -%}
+    {%- if logo_block != nil and logo_block.settings.logo != blank -%}
+      {%- assign has_logo = true -%}
+    {%- elsif logo_block != nil and logo_block.settings.logo_asset != blank -%}
+      {%- assign has_logo = true -%}
+    {%- endif -%}
+    {%- if has_logo -%}
+      <h1 class="collection__logo" {{ logo_block.shopify_attributes }}>{% render 'logo-label', image: logo_block.settings.logo, asset: logo_block.settings.logo_asset, label: collection.title, class: 'collection__logo-img', loading: 'eager' %}</h1>
+    {%- else -%}
+      <h1 class="h1">{{ collection.title }}</h1>
+    {%- endif -%}
     {%- if s.show_description and collection.description != blank -%}<div class="rte">{{ collection.description }}</div>{%- endif -%}
   </header>
 
@@ -93,6 +107,17 @@
     { "type": "checkbox", "id": "show_description", "label": "Show description", "default": true },
     { "type": "checkbox", "id": "enable_filtering", "label": "Enable filtering", "default": true },
     { "type": "checkbox", "id": "enable_sorting", "label": "Enable sorting", "default": true }
+  ],
+  "blocks": [
+    {
+      "type": "collection_logo",
+      "name": "Collection logo",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "image_picker", "id": "logo", "label": "Logo (replaces the page title)", "info": "Transparent PNG or WebP. The collection title is kept as its alt text." },
+        { "type": "text", "id": "logo_asset", "label": "Logo theme file (fallback)" }
+      ]
+    }
   ]
 }
 {% endschema %}

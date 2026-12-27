@@ -19,3 +19,7 @@
 .search-page__meta { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2) var(--space-6); margin-top: var(--space-4); }
 .search-page__switch { font-size: var(--text-sm); }
 .search-page__empty { padding-bottom: var(--section-pad); }
+
+/* Collection logo in place of the title */
+.collection__logo { line-height: 0; }
+.collection__logo-img { display: block; width: clamp(200px, 24vw, 340px); height: auto; }

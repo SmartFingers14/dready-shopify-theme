@@ -1,0 +1,23 @@
+{%- comment -%}
+  A logo used in place of a text label (category tiles, collection title).
+  Picked image wins, theme file is the fallback. The label stays as alt text for search and screen readers.
+  Params: image, asset (theme file name), label, class, loading
+{%- endcomment -%}
+{%- liquid
+  assign w = ''
+  assign h = ''
+  if image != blank
+    assign src = image | image_url: width: 900
+    assign w = image.width
+    assign h = image.height
+  elsif asset != blank
+    assign src = asset | asset_url
+    capture size
+      render 'culture-asset-size', file: asset
+    endcapture
+    assign wh = size | strip | split: 'x'
+    assign w = wh[0]
+    assign h = wh[1]
+  endif
+-%}
+{%- if src != blank -%}<img src="{{ src }}" alt="{{ label | escape }}" class="{{ class }}"{% if w != blank %} width="{{ w }}" height="{{ h }}"{% endif %} loading="{{ loading | default: 'lazy' }}">{%- endif -%}
